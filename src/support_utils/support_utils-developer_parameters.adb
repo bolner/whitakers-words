@@ -70,20 +70,20 @@ package body Support_Utils.Developer_Parameters is
      Include_Unknown_Context     => True,
      No_Meanings                 => False,
 
-     Omit_Archaic                => True,
+     Omit_Archaic                => False,
      Omit_Medieval               => False,
-     Omit_Uncommon               => True,
+     Omit_Uncommon               => False,
 
      Do_I_For_J                  => False,
      Do_U_For_V                  => False,
 
-     Pause_In_Screen_Output      => True,
+     Pause_In_Screen_Output      => False,
      No_Screen_Activity          => False,
 
      Update_Local_Dictionary     => False,
      Update_Meanings             => False,
 
-     Minimize_Output             => True);
+     Minimize_Output             => False);
 
    Bad_Mdev_File : exception;
 

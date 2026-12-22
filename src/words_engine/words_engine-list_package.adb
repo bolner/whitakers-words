@@ -49,6 +49,24 @@ package body Words_Engine.List_Package is
 
    subtype Xons is Part_Of_Speech_Type range Tackon .. Suffix;
 
+   --  Output formatting: after any line that contains a ';', insert a
+   --  blank line before the next line that does not contain a ';'
+   --  (mirrors the JS format() used for the online dictionary).
+   Pending_Separation : Boolean := False;
+
+   function Has_Semicolon (S : String) return Boolean is
+   begin
+      return Ada.Strings.Fixed.Index (S, ";") > 0;
+   end Has_Semicolon;
+
+   procedure Flush_Pending_Separation (Output : Ada.Text_IO.File_Type) is
+   begin
+      if Pending_Separation then
+         Ada.Text_IO.New_Line (Output);
+         Pending_Separation := False;
+      end if;
+   end Flush_Pending_Separation;
+
    Null_Dictionary_MNPC_Record : constant Dictionary_MNPC_Record
      := (X, Null_MNPC, Null_Dictionary_Entry);
 
@@ -168,6 +186,7 @@ package body Words_Engine.List_Package is
       Chit, Dhit, Ehit, Fhit, Lhit : Boolean := False; --  Things on this line?
       Dictionary_Line_Number : constant Integer := Integer (MNPC);
    begin                               --  PUT_DICTIONARY_FORM
+      Flush_Pending_Separation (Output);
       if Words_Mode (Do_Dictionary_Forms)  then
          Put_Pearse_Code (Output, Citation_Form);
          if Words_Mdev (Do_Pearse_Codes) then
@@ -278,8 +297,15 @@ package body Words_Engine.List_Package is
       procedure Put_Meaning (Output      : Ada.Text_IO.File_Type;
                              Raw_Meaning : String) is
          --  Handles the MM screen line limit and TRIM_BAR, then TRIMs
+         M : constant String := Trim (Head (Trim_Bar (Raw_Meaning), Mm));
       begin
-         Ada.Text_IO.Put (Output, Trim (Head (Trim_Bar (Raw_Meaning), Mm)));
+         --  Insert a blank line only when this meaning line does NOT
+         --  contain ';' (so consecutive meaning lines stay together)
+         if Pending_Separation and not Has_Semicolon (M) then
+            Ada.Text_IO.New_Line (Output);
+         end if;
+         Pending_Separation := Has_Semicolon (M);
+         Ada.Text_IO.Put (Output, M);
          Ada.Text_IO.New_Line (Output);
       end Put_Meaning;
 
@@ -309,6 +335,7 @@ package body Words_Engine.List_Package is
             if Dm.De.Part.Pofs = Num  and then Dm.De.Part.Num.Value > 0  then
                Ada.Text_IO.Put_Line (Output, Constructed_Meaning (Sr, Dm));
                --  Constructed MEANING
+               Pending_Separation := True;   --  ends with ';'
             elsif Dm.D_K = Unique  then
                Put_Meaning (Output, Uniques_De (Dm.MNPC).Mean);
             else
@@ -480,8 +507,11 @@ package body Words_Engine.List_Package is
       --TEXT_IO.PUT_LINE ("PUT_INFLECTION ");
       if Words_Mode (Do_Only_Meanings) or (Configuration = Only_Meanings)
       then
+         Flush_Pending_Separation (Output);
          return;
       end if;
+
+      Flush_Pending_Separation (Output);
 
       Ada.Text_IO.Set_Col (Output, 1);
 
@@ -648,8 +678,17 @@ package body Words_Engine.List_Package is
                   Put_Inflection (Configuration, Output, Sra (K), DER);
 
                   if Sra (K).Stem (1 .. 3) = "PPL"  then
-                     Ada.Text_IO.Put_Line (Output,
-                                           Head (WA.Xp.Ppp_Meaning, Mm));
+                     declare
+                        Ppp_M : constant String :=
+                          Trim (Head (WA.Xp.Ppp_Meaning, Mm));
+                     begin
+                        if Pending_Separation and not Has_Semicolon (Ppp_M)
+                        then
+                           Ada.Text_IO.New_Line (Output);
+                        end if;
+                        Pending_Separation := Has_Semicolon (Ppp_M);
+                        Ada.Text_IO.Put_Line (Output, Ppp_M);
+                     end;
                   end if;
                end loop Put_Inflection_Array_J;
                Osra := Sra;

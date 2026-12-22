@@ -1,3 +1,47 @@
+# My customizations
+
+This fork can be used more efficiently by AI agents.
+The groups of meaning are now separated by newlines in the console output.
+
+```
+$ ./words amator
+am.ator              V      1 1 FUT  PASSIVE IMP 2 S    
+am.ator              V      1 1 FUT  PASSIVE IMP 3 S    
+amo, amare, amavi, amatus  V (1st)   [XXXAO]  
+love, like; fall in love with; be fond of; have a tendency to;
+
+amator               N      3 1 NOM S M                 
+amator               N      3 1 VOC S M                 
+amator, amatoris  N (3rd) M   [XXXBO]  
+lover; friend, devotee; enthusiastic admirer/pursuer; one fond of women;
+amateur, dilettante;
+```
+
+The test expectations (`test/05_multusque/expected.txt`,
+`test/10_aeneid/expected.txt`, `test/30_qualdupes/expected.txt`) were
+regenerated to match the new formatting; all tests in `test/run-tests.sh`
+pass.
+
+## Configuration changes (developer parameter defaults)
+
+In `src/support_utils/support_utils-developer_parameters.adb` the
+compiled-in defaults were changed to show more complete output:
+
+| Parameter               | Before | After | Effect                                             |
+|-------------------------|--------|-------|----------------------------------------------------|
+| `Omit_Archaic`          | True   | False | Archaic word entries are no longer filtered out    |
+| `Omit_Uncommon`         | True   | False | Uncommon word entries are no longer filtered out   |
+| `Pause_In_Screen_Output`| True   | False | No paging pauses during screen output              |
+| `Minimize_Output`       | True   | False | Full output instead of minimized output            |
+
+Note: `test/run-tests.sh` uses the `WORD.MDV` configuration file
+(copied from `test/WORD.MDV_template`); the defaults above apply when no
+config file is present.
+
+---
+
+# Original documentation
+
 [Project Website](http://mk270.github.io/whitakers-words/)
 
 WORDS
